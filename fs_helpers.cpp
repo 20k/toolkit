@@ -150,25 +150,47 @@ std::optional<std::string> file::request::read(const std::string& file, file::mo
 
 void file::write(const std::string& file, const std::string& data, file::mode::type m)
 {
+    if(m == file::mode::BINARY)
     {
-        if(m == file::mode::BINARY)
-        {
-            #ifndef __EMSCRIPTEN__
-            std::ofstream out(file, std::ios::binary);
-            #else
-            std::ofstream out("web/" + file, std::ios::binary);
-            #endif
-            out << data;
-        }
-        else if(m == file::mode::TEXT)
-        {
-            #ifndef __EMSCRIPTEN__
-            std::ofstream out(file);
-            #else
-            std::ofstream out("web/" + file);
-            #endif
-            out << data;
-        }
+        #ifndef __EMSCRIPTEN__
+        std::ofstream out(file, std::ios::binary);
+        #else
+        std::ofstream out("web/" + file, std::ios::binary);
+        #endif
+        out << data;
+    }
+    else if(m == file::mode::TEXT)
+    {
+        #ifndef __EMSCRIPTEN__
+        std::ofstream out(file);
+        #else
+        std::ofstream out("web/" + file);
+        #endif
+        out << data;
+    }
+
+    sync_writes();
+}
+
+void file::append(const std::string& file, const std::string& data, file::mode::type m)
+{
+    if(m == file::mode::BINARY)
+    {
+        #ifndef __EMSCRIPTEN__
+        std::ofstream out(file, std::ios::binary | std::ios::app);
+        #else
+        std::ofstream out("web/" + file, std::ios::binary | std::ios::app);
+        #endif
+        out << data;
+    }
+    else if(m == file::mode::TEXT)
+    {
+        #ifndef __EMSCRIPTEN__
+        std::ofstream out(file, std::ios::app);
+        #else
+        std::ofstream out("web/" + file, std::ios::app);
+        #endif
+        out << data;
     }
 
     sync_writes();
